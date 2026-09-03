@@ -5,11 +5,14 @@ enum class Direction {
 	W,
 	A,
 	S,
-	D
+	D,
+	NONE
 };
 
 class Player : public Entity {
 public:
 	Player();
+	int health;
+	bool isAlive = true;
 	void move(Direction dir);
 };

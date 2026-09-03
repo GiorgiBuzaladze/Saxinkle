@@ -1,7 +1,10 @@
 #include "player.h"
 
 Player::Player() {
+	health = 100;
 	moveSpeed = 5.f;
+	body.setSize({ 8, 8 });
+	body.setFillColor(sf::Color::Green);
 }
 void Player::move(Direction dir) {
 	sf::Vector2f offset;
