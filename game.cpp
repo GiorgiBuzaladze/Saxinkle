@@ -74,16 +74,24 @@ void Game::checkLocation() {
 		if (player.body.getGlobalBounds().findIntersection(enemy.body.getGlobalBounds())) {
 			if (attackClock.getElapsedTime().asSeconds() >= attackCooldown) {
 				player.health -= enemy.damage;
+				std::cout << "Damage dealt to player 1, current health: " << player.health << '\n';
 				attackClock.restart();
 			}
 		}
 		else if (playerTwo.body.getGlobalBounds().findIntersection(enemy.body.getGlobalBounds())) {
 			if (attackClock.getElapsedTime().asSeconds() >= attackCooldown) {
 				playerTwo.health -= enemy.damage;
+				std::cout << "Damage dealt to player 2, current health: " << player.health << '\n';
 				attackClock.restart();
 			}
 		}
-		enemy.moveToPlayer(player.body.getPosition());
+		if ((enemy.body.getPosition() - player.body.getPosition()).length() < (enemy.body.getPosition() - playerTwo.body.getPosition()).length()) {
+			enemy.moveToPlayer(player.body.getPosition());
+		}
+		else {
+			enemy.moveToPlayer(playerTwo.body.getPosition());
+		}
+		
 	}
 }
 void Game::sendPackets() {
@@ -158,15 +166,19 @@ void Game::sendInput() {
 	Direction currentInput;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) {
 		currentInput = Direction::W;
+		playerTwo.body.setFillColor(sf::Color::Blue);
 	}
 	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
 		currentInput = Direction::A;
+		playerTwo.body.setFillColor(sf::Color::Red);
 	}
 	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) {
 		currentInput = Direction::S;
+		playerTwo.body.setFillColor(sf::Color::Yellow);
 	}
 	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
 		currentInput = Direction::D;
+		playerTwo.body.setFillColor(sf::Color::Green);
 	}
 	else {
 		currentInput = Direction::NONE;
@@ -200,7 +212,12 @@ bool Game::connectAsHost() {
 	return true;
 }
 bool Game::connectAsClient() {
-	if (socket.connect(sf::IpAddress::LocalHost, 55001) != sf::Socket::Status::Done) {
+	std::optional<sf::IpAddress> hostIp = sf::IpAddress::resolve(givenIp);
+	if (!hostIp.has_value()) {
+		std::cout << "Could not resolve IP address: " << givenIp << "\n";
+		return false;
+	}
+	if (socket.connect(*hostIp, 55001) != sf::Socket::Status::Done) {
 		return false;
 	}
 	return true;

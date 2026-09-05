@@ -9,12 +9,17 @@ int main(int argc, char* argv[]) {
     }
 
     std::string role = argv[1];
+    if (role == "client" && argc < 3) {
+        std::cout << "Usage: app.exe client <ip>\n";
+    }
+    
     Game game;
 
     if (role == "host") {
         game.runAsHost();
     }
     else if (role == "client") {
+        game.givenIp = argv[2];
         game.runAsClient();
     }
     else {

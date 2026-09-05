@@ -20,6 +20,8 @@ public:
 	sf::TcpSocket socket;
 	sf::TcpListener listener;
 
+	std::string givenIp;
+
 	void scaleUpEnemy(Enemy& givenEnemy);
 
 	void startGame();
